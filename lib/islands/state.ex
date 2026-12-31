@@ -3,7 +3,7 @@
 # └────────────────────────────────────────────────────────────────────┘
 defmodule Islands.State do
   @moduledoc """
-  A state struct and functions for the _Game of Islands_.
+  A functional state machine struct and functions for the _Game of Islands_.
 
   The state struct contains the fields:
 

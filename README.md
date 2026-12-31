@@ -1,6 +1,6 @@
 # Islands State
 
-A state struct and functions implementing a state machine for the _Game of Islands_.
+A functional state machine struct and functions for the _Game of Islands_.
 
 *Based on the book [Functional Web Development with Elixir, OTP, and Phoenix](https://pragprog.com/titles/lhelph/functional-web-development-with-elixir-otp-and-phoenix/) by Lance Halvorsen.*
 

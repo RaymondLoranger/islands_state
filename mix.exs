@@ -4,7 +4,7 @@ defmodule Islands.State.MixProject do
   def project do
     [
       app: :islands_state,
-      version: "0.1.37",
+      version: "0.1.38",
       elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
       name: "Islands State",
