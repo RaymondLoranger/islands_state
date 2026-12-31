@@ -26,8 +26,9 @@ alias Islands.State
 
 state = State.new()
 {:ok, state} = State.check(state, :add_player)
-{:ok, state} = State.check(state, {:position_island, :player1})
+{:ok, state} = State.check(state, {:position_all_islands, :player1})
 {:ok, state} = State.check(state, {:set_islands, :player1})
+{:ok, state} = State.check(state, {:position_all_islands, :player2})
 {:ok, state} = State.check(state, {:set_islands, :player2})
 # state.game_state => :player1_turn
 ```
