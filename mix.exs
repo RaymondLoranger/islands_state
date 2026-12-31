@@ -4,14 +4,22 @@ defmodule Islands.State.MixProject do
   def project do
     [
       app: :islands_state,
-      version: "0.1.36",
-      elixir: "~> 1.11",
+      version: "0.1.37",
+      elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
       name: "Islands State",
       source_url: source_url(),
       description: description(),
       package: package(),
-      deps: deps()
+      deps: deps(),
+      docs: docs()
+    ]
+  end
+
+  defp docs do
+    [
+      main: "readme",
+      extras: ["README.md"]
     ]
   end
 
@@ -20,9 +28,7 @@ defmodule Islands.State.MixProject do
   end
 
   defp description do
-    """
-    A state struct and functions for the Game of Islands.
-    """
+    "A functional state machine struct and functions for the Game of Islands."
   end
 
   defp package do
@@ -45,7 +51,7 @@ defmodule Islands.State.MixProject do
   defp deps do
     [
       {:dialyxir, "~> 1.0", only: :dev, runtime: false},
-      {:ex_doc, "~> 0.22", only: :dev, runtime: false},
+      {:ex_doc, "~> 0.40", only: :dev, runtime: false},
       {:islands_player_id, "~> 0.1"}
     ]
   end

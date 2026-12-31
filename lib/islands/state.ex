@@ -13,15 +13,16 @@ defmodule Islands.State do
 
   allowing the implementation of a state machine in the _Game of Islands_.
 
-  ##### Based on the book [Functional Web Development](https://pragprog.com/titles/lhelph/functional-web-development-with-elixir-otp-and-phoenix/) by Lance Halvorsen.
+  *Based on the book [Functional Web Development](https://pragprog.com/titles/lhelph/functional-web-development-with-elixir-otp-and-phoenix/) by Lance Halvorsen.*
   """
 
   @behaviour Access
 
+  import Islands.PlayerID
+
   alias __MODULE__
   alias Islands.PlayerID
 
-  @player_ids [:player1, :player2]
   @player_turns [:player1_turn, :player2_turn]
   @position_actions [:position_island, :position_all_islands]
 
@@ -91,7 +92,7 @@ defmodule Islands.State do
     do: {:ok, put_in(state.game_state, :players_set)}
 
   def check(%State{game_state: :players_set} = state, {action, player_id})
-      when action in @position_actions and player_id in @player_ids do
+      when action in @position_actions and is_player_id(player_id) do
     case state[player_state_key(player_id)] do
       :islands_not_set -> {:ok, state}
       :islands_set -> :error
@@ -99,7 +100,7 @@ defmodule Islands.State do
   end
 
   def check(%State{game_state: :players_set} = state, {:set_islands, player_id})
-      when player_id in @player_ids do
+      when is_player_id(player_id) do
     state = put_in(state[player_state_key(player_id)], :islands_set)
 
     if both_players_islands_set?(state),

@@ -52,7 +52,7 @@ defmodule Islands.StateTest do
 
   describe "State.check/2" do
     test "reacts to add player", %{states: states} do
-      {:ok, state} = State.check(states.initialized, :add_player)
+      assert {:ok, state} = State.check(states.initialized, :add_player)
       assert state.game_state == :players_set
     end
 
@@ -62,26 +62,48 @@ defmodule Islands.StateTest do
 
     test "reacts to position island", %{states: states} do
       state = states.players_set
-      {:ok, ^state} = State.check(state, {:position_island, :player1})
-      {:ok, ^state} = State.check(state, {:position_island, :player1})
-      {:ok, ^state} = State.check(state, {:position_island, :player2})
-      {:ok, ^state} = State.check(state, {:position_island, :player2})
+      assert {:ok, ^state} = State.check(state, {:position_island, :player1})
+      assert {:ok, ^state} = State.check(state, {:position_island, :player1})
+      assert {:ok, ^state} = State.check(state, {:position_island, :player2})
+      assert {:ok, ^state} = State.check(state, {:position_island, :player2})
       assert state.game_state == :players_set
       assert state.player1_state == :islands_not_set
       assert state.player2_state == :islands_not_set
     end
 
+    test "reacts to position all islands", %{states: states} do
+      state = states.players_set
+
+      assert {:ok, ^state} =
+               State.check(state, {:position_all_islands, :player1})
+
+      assert {:ok, ^state} =
+               State.check(state, {:position_all_islands, :player2})
+
+      assert state.game_state == :players_set
+      assert state.player1_state == :islands_not_set
+      assert state.player2_state == :islands_not_set
+    end
+
+    test "rejects invalid player IDs", %{states: states} do
+      state = states.players_set
+      assert State.check(state, {:position_island, :player3}) == :error
+      assert State.check(state, {:position_all_islands, :player3}) == :error
+      assert State.check(state, {:set_islands, :player3}) == :error
+    end
+
     test "reacts to set islands", %{states: states} do
       state = states.players_set
-      {:ok, state} = State.check(state, {:set_islands, :player1})
-      :error = State.check(state, {:position_island, :player1})
-      {:ok, ^state} = State.check(state, {:set_islands, :player1})
-      {:ok, state} = State.check(state, {:set_islands, :player2})
-      :error = State.check(state, :add_player)
-      :error = State.check(state, {:set_islands, :player1})
-      :error = State.check(state, {:set_islands, :player2})
-      :error = State.check(state, {:position_island, :player1})
-      :error = State.check(state, {:position_island, :player2})
+      assert {:ok, state} = State.check(state, {:set_islands, :player1})
+      assert State.check(state, {:position_island, :player1}) == :error
+      assert State.check(state, {:position_all_islands, :player1}) == :error
+      assert {:ok, ^state} = State.check(state, {:set_islands, :player1})
+      assert {:ok, state} = State.check(state, {:set_islands, :player2})
+      assert State.check(state, :add_player) == :error
+      assert State.check(state, {:set_islands, :player1}) == :error
+      assert State.check(state, {:set_islands, :player2}) == :error
+      assert State.check(state, {:position_island, :player1}) == :error
+      assert State.check(state, {:position_island, :player2}) == :error
       assert state.game_state == :player1_turn
       assert state.player1_state == :islands_set
       assert state.player2_state == :islands_set
@@ -89,35 +111,54 @@ defmodule Islands.StateTest do
 
     test "reacts to guess coord", %{states: states} do
       state = states.player1_turn
-      :error = State.check(state, {:guess_coord, :player2})
-      {:ok, state} = State.check(state, {:guess_coord, :player1})
+      assert State.check(state, {:guess_coord, :player2}) == :error
+      assert {:ok, state} = State.check(state, {:guess_coord, :player1})
       assert state.game_state == :player2_turn
-      {:ok, state} = State.check(state, {:guess_coord, :player2})
+      assert {:ok, state} = State.check(state, {:guess_coord, :player2})
       assert state.game_state == :player1_turn
     end
 
     test "detects no win", %{states: states} do
       state = states.player1_turn
-      {:ok, ^state} = State.check(state, {:win_check, :no_win})
+      assert {:ok, ^state} = State.check(state, {:win_check, :no_win})
       assert state.game_state == :player1_turn
+
+      state = states.player2_turn
+      assert {:ok, ^state} = State.check(state, {:win_check, :no_win})
+      assert state.game_state == :player2_turn
     end
 
     test "detects win", %{states: states} do
       state = states.player1_turn
-      {:ok, state} = State.check(state, {:win_check, :win})
+      assert {:ok, state} = State.check(state, {:win_check, :win})
+      assert state.game_state == :game_over
+
+      state = states.player2_turn
+      assert {:ok, state} = State.check(state, {:win_check, :win})
       assert state.game_state == :game_over
     end
 
     test "reacts to stop", %{states: states} do
       state = states.player1_turn
-      :error = State.check(state, {:stop, :player2})
-      {:ok, state} = State.check(state, {:stop, :player1})
+      assert State.check(state, {:stop, :player2}) == :error
+      assert {:ok, state} = State.check(state, {:stop, :player1})
       assert state.game_state == :game_over
 
       state = states.player2_turn
-      :error = State.check(state, {:stop, :player1})
-      {:ok, state} = State.check(state, {:stop, :player2})
+      assert State.check(state, {:stop, :player1}) == :error
+      assert {:ok, state} = State.check(state, {:stop, :player2})
       assert state.game_state == :game_over
+    end
+
+    test "rejects events once game is over", %{states: states} do
+      {:ok, game_over} = State.check(states.player2_turn, {:win_check, :win})
+      assert game_over.game_state == :game_over
+      assert State.check(game_over, :add_player) == :error
+      assert State.check(game_over, {:position_island, :player1}) == :error
+      assert State.check(game_over, {:set_islands, :player1}) == :error
+      assert State.check(game_over, {:guess_coord, :player1}) == :error
+      assert State.check(game_over, {:win_check, :no_win}) == :error
+      assert State.check(game_over, {:stop, :player1}) == :error
     end
   end
 end
